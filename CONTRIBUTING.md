@@ -182,8 +182,9 @@ Open an issue and include:
 
 ## Security issues
 
-Please do not report security vulnerabilities in public issues. See [SECURITY.md](SECURITY.md) for how
-to report them privately.
+Please do not report security vulnerabilities in public issues. Report them privately through X —
+[@arodia00](https://x.com/arodia00) — and see [SECURITY.md](SECURITY.md) for how to report them privately
+and what to include.
 
 Also remember the project's own trust boundary: the tool sandbox blocks path traversal, secret reads, and
 shell injection, but it is **not a virtual machine**. Workspace code, package scripts, and foundry tools

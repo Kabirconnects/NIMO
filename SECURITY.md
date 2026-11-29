@@ -4,7 +4,7 @@
 
 Please report security vulnerabilities privately. Do not open a public issue, pull request, or discussion for them, since that exposes the problem before a fix is available.
 
-Email the details to [himanshuarodia5@gmail.com](mailto:himanshuarodia5@gmail.com). Include:
+Contact the maintainer on X: [@arodia00](https://x.com/arodia00). Send a direct message with a short summary of the issue and a way to receive the full details privately — do not post exploit details, secrets, or proof-of-concept material in a public reply, timeline post, or issue. Include:
 
 - A description of the vulnerability and the impact you believe it has.
 - Steps to reproduce it, or a proof of concept if you have one.

@@ -23,7 +23,7 @@
 
 ## Demo
 
-[![Nimo CLI demo — type `nimo` in a terminal, ask it something, and it answers in place](media/nimo-cli-demo-poster.png)](media/nimo-cli-demo.mp4)
+[![Nimo CLI demo — type `nimo` in a terminal, ask it something, and it answers in place](media/NIMO-CLI.png)](media/nimo-cli-demo.mp4)
 
 **▶ [Watch the demo (MP4, 8.5 MB, 3 min)](media/nimo-cli-demo.mp4)**
 

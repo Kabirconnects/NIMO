@@ -78,10 +78,4 @@ adaptive agents.
 
 ## License
 
-Nimo is currently under a **provisional proprietary/evaluation license** (see [LICENSE](LICENSE)):
-evaluation and personal non-commercial use only, with no commercial use, copying, distribution, or resale
-without a written license.
-
-**Once the project is finished, it will be relicensed under the MIT License.** Until that change is
-actually committed, the current license terms apply. The MIT plan is a stated intention, not a present
-grant.
+Nimo is released under the **MIT License** (see [LICENSE](LICENSE)).

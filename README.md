@@ -5,7 +5,7 @@
 
 **A persistent, associative, governed memory engine for tool-using agents.**
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-5+-3178c6)](https://www.typescriptlang.org) [![Node.js](https://img.shields.io/badge/Node.js-20.9+-339933)](https://nodejs.org) [![pnpm](https://img.shields.io/badge/pnpm-11.25-F46F2E)](https://pnpm.io) [![Turborepo](https://img.shields.io/badge/Turborepo-2.11-ED1C24)](https://turborepo.com) [![AI SDK](https://img.shields.io/badge/AI%20SDK-7.0-000000)](https://ai-sdk.dev) [![SQLite](https://img.shields.io/badge/SQLite-WAL-003B00)](https://www.sqlite.org) [![Next.js](https://img.shields.io/badge/Next.js-16-black)](https://nextjs.org) [![Bun](https://img.shields.io/badge/Bun-1.3+-FBAC00)](https://bun.sh) [![License](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5+-3178c6)](https://www.typescriptlang.org) [![Node.js](https://img.shields.io/badge/Node.js-20.9+-339933)](https://nodejs.org) [![pnpm](https://img.shields.io/badge/pnpm-11.25-F46F2E)](https://pnpm.io) [![Turborepo](https://img.shields.io/badge/Turborepo-2.11-ED1C24)](https://turborepo.com) [![AI SDK](https://img.shields.io/badge/AI%20SDK-7.0-000000)](https://ai-sdk.dev) [![SQLite](https://img.shields.io/badge/SQLite-WAL-003B00)](https://www.sqlite.org) [![Next.js](https://img.shields.io/badge/Next.js-16-black)](https://nextjs.org) [![Bun](https://img.shields.io/badge/Bun-1.3+-FBAC00)](https://bun.sh) [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 </div>
 
@@ -19,8 +19,21 @@
 >
 > - Read the project note for scope, current status, and the roadmap: **[note.md](note.md)**
 > - Want to help? Start with **[CONTRIBUTING.md](CONTRIBUTING.md)**.
-> - The current license is a provisional proprietary/evaluation license. **Once the project is finished,
->   the license will be changed to MIT.** See [License](#12-contributing-security-and-license).
+> - The project is released under the **MIT License**. See [License](#12-contributing-security-and-license).
+
+## Demo
+
+[![Nimo CLI demo — type `nimo` in a terminal, ask it something, and it answers in place](media/nimo-cli-demo-poster.png)](media/nimo-cli-demo.mp4)
+
+**▶ [Watch the demo (MP4, 8.5 MB, 3 min)](media/nimo-cli-demo.mp4)**
+
+The clip is the whole loop in one screen: open a terminal, type `nimo`, and the CLI opens with the
+agent ready. Say what you need — in the recording it lists the files in a project and runs a command —
+and the answer streams back in the same terminal, with the thought process and tool results visible as
+they happen.
+
+> The demo shows the CLI talking to a live model, so it needs a configured provider key. See
+> [Setup](#10-repository-layout-setup-and-run) for the environment variables.
 
 ## At a glance
 
@@ -30,7 +43,7 @@
 | **Maturity** | Research preview. Core memory + server work; CLI and web are not wired to the agent yet. |
 | **Evidence** | 314/314 internal checks and 62/62 universal questions pass — but the corpora are synthetic and not blind. |
 | **Not claimed** | State-of-the-art retrieval, AGI, autonomous learning, production readiness, or security hardening against untrusted repositories. |
-| **License today → later** | Proprietary evaluation license now; **MIT after the project is completed**. |
+| **License** | MIT. |
 
 > **Nimo is not an AI agent. Nimo is a memory.**
 >
@@ -913,6 +926,4 @@ The research lab lives in `packages/memory/nimo/`: `neurons/`, `synapses/`, `cor
 
 **Security.** Please report vulnerabilities privately. See [SECURITY.md](SECURITY.md). Do not run the agent against untrusted repositories: the tool sandbox prevents traversal and shell injection, but package scripts, foundry tools, and checked-out code are trusted code with process privileges.
 
-**License.** Proprietary — © 2026 Himanshu Arodia. All rights reserved. See [LICENSE](LICENSE). Evaluation / personal non-commercial use only. No commercial use, copying, distribution, or resale without a written license; payment does not grant resale rights.
-
-> **License roadmap:** the proprietary license is provisional while the project is experimental and incomplete. **When the project is finished, it will be relicensed under the MIT License.** Until that change is actually committed, the current [LICENSE](LICENSE) terms apply; this note is a stated intention, not a present grant.
+**License.** MIT — © 2026 Himanshu Arodia. See [LICENSE](LICENSE) for the full text.

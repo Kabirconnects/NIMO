@@ -191,10 +191,7 @@ run with process privileges. Do not run the agent against an untrusted repositor
 
 ## License and contributions
 
-Nimo is currently released under a **provisional proprietary/evaluation license** — see [LICENSE](LICENSE).
-It is not open source today, and no commercial use, copying, distribution, or resale is granted.
+Nimo is released under the **MIT License** — see [LICENSE](LICENSE).
 
-**The plan is to relicense the project under the MIT License once it is finished.** Until that change is
-actually committed, the current license terms apply. By submitting a contribution you agree that your
-contribution may be included in the project and relicensed under MIT at that point. If that is not
-acceptable to you, please do not submit code.
+By submitting a contribution you agree that your contribution is licensed under the same MIT terms as
+the rest of the project. If that is not acceptable to you, please do not submit code.

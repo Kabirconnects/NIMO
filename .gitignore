@@ -74,3 +74,7 @@ logs/
 *.sqlite-wal
 pame.db
 .Nimo/
+
+# media: the raw uncompressed screen recording stays local; the compressed
+# demo used by README.md (media/nimo-cli-demo.mp4) is the tracked one.
+media/Video Project 1.mp4

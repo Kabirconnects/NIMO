@@ -206,7 +206,7 @@ export async function chatWithAgent(req: Request, res: Response) {
 //         setDefaultsOnInsert: true,
 //       }
 //     ).select(
-//       "-ANTHROPIC_API_KEY -GOOGLE_GENERATIVE_AI_API_KEY -DEEPSEEK_API_KEY -GROQ_API_KEY -OPENROUTER_API_KEY"
+//       "-ANTHROPIC_API_KEY -GOOGLE_GENERATIVE_AI_API_KEY -DEEPSEEK_API_KEY -GROQ_API_KEY -NVIDIA_API_KEY -OPENROUTER_API_KEY"
 //     );
 
 //     return res.status(200).json({

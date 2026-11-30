@@ -25,6 +25,7 @@ export const SERVER_ENV_KEYS = [
   "OPENAI_API_KEY",
   "DEEPSEEK_API_KEY",
   "GROQ_API_KEY",
+  "NVIDIA_API_KEY",
   "OPENROUTER_API_KEY",
 ] as const;
 

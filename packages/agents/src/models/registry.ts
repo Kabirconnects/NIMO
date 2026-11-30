@@ -7,11 +7,98 @@ import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { ollama } from "ai-sdk-ollama";
 import type { LanguageModel } from "ai";
 
+/** Registry ids for NVIDIA models are `<provider>/<NIM model id>`. */
+const NVIDIA_PREFIX = "nvidia/";
+
+/**
+ * NIM publishes a per-model `reasoning_effort` enum, and models that do not
+ * document the parameter reject it outright. Only the models listed here
+ * accept it, and only with the values listed here.
+ */
+const NVIDIA_REASONING_EFFORTS: Record<string, readonly string[]> = {
+  "nvidia/nemotron-3-ultra-550b-a55b": ["none", "medium", "high"],
+  "nvidia/nemotron-3.5-super-vl-120b-a12b": ["none", "low", "high"],
+  "mistralai/mistral-large-4-1t-a52b": ["none", "high"],
+};
+
+/** Strip the registry prefix to get the id NIM expects on the wire. */
+function nvidiaWireId(modelId: string): string {
+  return modelId.startsWith(NVIDIA_PREFIX)
+    ? modelId.slice(NVIDIA_PREFIX.length)
+    : modelId;
+}
+
+/**
+ * Closest reasoning effort this NIM model accepts, or undefined when the
+ * model does not support the parameter at all.
+ */
+function resolveNvidiaEffort(
+  wireModelId: string,
+  effort: Effort,
+): string | undefined {
+  const allowed = NVIDIA_REASONING_EFFORTS[wireModelId];
+  if (!allowed) return undefined;
+
+  const start = Math.max(EFFORT_LEVELS.indexOf(effort), 0);
+  for (let i = start; i < EFFORT_LEVELS.length; i++) {
+    const candidate = EFFORT_LEVELS[i];
+    if (candidate && allowed.includes(candidate)) return candidate;
+  }
+
+  return allowed[allowed.length - 1];
+}
+
+/**
+ * NIM speaks the OpenAI chat-completions dialect, but a couple of OpenAI-only
+ * fields are rejected by some NIM model schemas. Strip them before sending.
+ *
+ * Exported so the behaviour can be asserted without a live API key.
+ */
+export function sanitizeNvidiaRequestBody(body: string): string {
+  let payload: Record<string, unknown>;
+  try {
+    payload = JSON.parse(body) as Record<string, unknown>;
+  } catch {
+    return body;
+  }
+
+  // "auto" is the OpenAI default and is implied when the field is absent.
+  if (payload.tool_choice === "auto") delete payload.tool_choice;
+
+  // Only models that document `reasoning_effort` accept it.
+  const modelId = typeof payload.model === "string" ? payload.model : "";
+  if (
+    payload.reasoning_effort != null &&
+    !NVIDIA_REASONING_EFFORTS[modelId]
+  ) {
+    delete payload.reasoning_effort;
+  }
+
+  return JSON.stringify(payload);
+}
+
+const nvidiaFetch: typeof fetch = async (input, init) => {
+  if (typeof init?.body !== "string") return fetch(input, init);
+
+  return fetch(input, {
+    ...init,
+    body: sanitizeNvidiaRequestBody(init.body),
+  });
+};
+
 const anthropic = createAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 const google = createGoogleGenerativeAI({
   apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY,
 });
 const openai = createOpenAI({ apiKey: process.env.OPENAI_API_KEY });
+// NVIDIA NIM exposes an OpenAI-compatible API, so it reuses the OpenAI
+// provider pointed at NVIDIA's endpoint under its own provider name.
+const nvidia = createOpenAI({
+  apiKey: process.env.NVIDIA_API_KEY,
+  baseURL: "https://integrate.api.nvidia.com/v1",
+  name: "nvidia",
+  fetch: nvidiaFetch,
+});
 const deepseek = createDeepSeek({ apiKey: process.env.DEEPSEEK_API_KEY });
 const groq = createGroq({ apiKey: process.env.GROQ_API_KEY });
 const openrouter = createOpenRouter({ apiKey: process.env.OPENROUTER_API_KEY });
@@ -22,6 +109,7 @@ export type ModelProvider =
   | "openai"
   | "deepseek"
   | "groq"
+  | "nvidia"
   | "openrouter"
   | "ollama";
 
@@ -351,6 +439,97 @@ const modelConfigs = defineModels({
   },
 
   // -------------------------------------------------------------------------
+  // NVIDIA (NIM — hosted, OpenAI-compatible endpoint)
+  //
+  // These are the ids the hosted catalog serves today. NVIDIA retires ids
+  // over time and a retired id fails the request with HTTP 410, so keep this
+  // list in sync with GET https://integrate.api.nvidia.com/v1/models.
+  // -------------------------------------------------------------------------
+  "nvidia/nvidia/nemotron-3-ultra-550b-a55b": {
+    provider: "nvidia",
+    name: "Nemotron 3 Ultra 550B",
+    model: nvidia.chat("nvidia/nemotron-3-ultra-550b-a55b"),
+    capabilities: ["text", "tools", "coding", "reasoning"],
+    description:
+      "NVIDIA's flagship Nemotron — deep reasoning and agentic coding on NIM.",
+    tier: "flagship",
+  },
+  "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b": {
+    provider: "nvidia",
+    name: "Nemotron 3.5 Super VL 120B",
+    model: nvidia.chat("nvidia/nemotron-3.5-super-vl-120b-a12b"),
+    capabilities: ["text", "tools", "coding", "reasoning", "multimodal"],
+    description: "Vision-language Nemotron — reads images as well as code.",
+    tier: "balanced",
+  },
+  "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b": {
+    provider: "nvidia",
+    name: "Nemotron 3.5 Lightning 30B",
+    model: nvidia.chat("nvidia/nemotron-3.5-lightning-30b-a3b"),
+    capabilities: ["text", "tools", "coding"],
+    description:
+      "Fast, low-latency Nemotron — quick tool use and everyday coding.",
+    tier: "fast",
+  },
+  "nvidia/nvidia/nemotron-3.5-bolt-e4b": {
+    provider: "nvidia",
+    name: "Nemotron 3.5 Bolt 4B",
+    model: nvidia.chat("nvidia/nemotron-3.5-bolt-e4b"),
+    capabilities: ["text", "tools"],
+    description: "Tiny Nemotron for cheap, fast tool calls.",
+    tier: "fast",
+  },
+  "nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": {
+    provider: "nvidia",
+    name: "Nemotron 3 Nano Omni 30B",
+    model: nvidia.chat("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"),
+    capabilities: ["text", "tools", "coding", "multimodal"],
+    description: "Compact multimodal Nemotron that reasons by default.",
+    tier: "balanced",
+  },
+  "nvidia/minimaxai/minimax-m3.1-flash": {
+    provider: "nvidia",
+    name: "MiniMax M3.1 Flash (NIM)",
+    model: nvidia.chat("minimaxai/minimax-m3.1-flash"),
+    capabilities: ["text", "tools", "coding", "multimodal"],
+    description:
+      "MiniMax's MoE multimodal model — coding and agentic work with a 1M context.",
+    tier: "balanced",
+  },
+  "nvidia/mistralai/mistral-large-4-1t-a52b": {
+    provider: "nvidia",
+    name: "Mistral Large 4 (NIM)",
+    model: nvidia.chat("mistralai/mistral-large-4-1t-a52b"),
+    capabilities: ["text", "tools", "coding", "reasoning", "multimodal"],
+    description: "Mistral's flagship MoE — general, multimodal and tool-aware.",
+    tier: "balanced",
+  },
+  "nvidia/moonshotai/kimi-k3.1-pro": {
+    provider: "nvidia",
+    name: "Kimi K3.1 Pro (NIM)",
+    model: nvidia.chat("moonshotai/kimi-k3.1-pro"),
+    capabilities: ["text", "tools", "coding"],
+    description: "Moonshot's 1M-context model, built for agentic coding.",
+    tier: "balanced",
+  },
+  "nvidia/z-ai/glm-5.3-flash": {
+    provider: "nvidia",
+    name: "GLM 5.3 Flash (NIM)",
+    model: nvidia.chat("z-ai/glm-5.3-flash"),
+    capabilities: ["text", "tools", "coding", "multimodal"],
+    description: "Zhipu's MoE model — multimodal, reasoning and tool calling.",
+    tier: "balanced",
+  },
+  "nvidia/poolside/laguna-xs-2.1": {
+    provider: "nvidia",
+    name: "Laguna XS 2.1 (NIM)",
+    model: nvidia.chat("poolside/laguna-xs-2.1"),
+    capabilities: ["text", "tools", "coding"],
+    description: "Poolside's agentic coding model for long terminal tasks.",
+    tier: "balanced",
+  },
+
+  // -------------------------------------------------------------------------
   // OpenRouter (one key, many models)
   // -------------------------------------------------------------------------
   "openrouter/auto": {
@@ -443,6 +622,7 @@ export const PROVIDER_LABELS: Record<ModelProvider, string> = {
   openai: "OpenAI",
   deepseek: "DeepSeek",
   groq: "Groq",
+  nvidia: "NVIDIA (NIM)",
   openrouter: "OpenRouter",
   ollama: "Local (Ollama)",
 };
@@ -454,6 +634,7 @@ export const PROVIDER_ORDER: ModelProvider[] = [
   "openai",
   "deepseek",
   "groq",
+  "nvidia",
   "openrouter",
   "ollama",
 ];
@@ -464,6 +645,7 @@ export const ENV_BY_PROVIDER: Record<ModelProvider, string[]> = {
   openai: ["OPENAI_API_KEY"],
   deepseek: ["DEEPSEEK_API_KEY"],
   groq: ["GROQ_API_KEY"],
+  nvidia: ["NVIDIA_API_KEY"],
   openrouter: ["OPENROUTER_API_KEY"],
   ollama: [], // local, no API key needed
 };
@@ -654,6 +836,14 @@ export function getProviderOptions(
     case "groq":
       // Only for Groq reasoning models (e.g. gpt-oss, qwen3).
       return { groq: { reasoningEffort: effort } };
+
+    case "nvidia": {
+      // NIM is OpenAI-compatible, so the option travels under the `openai`
+      // key its chat model reads. Each NIM model publishes its own
+      // `reasoning_effort` enum, so only send what this model accepts.
+      const resolved = resolveNvidiaEffort(nvidiaWireId(id), effort);
+      return resolved ? { openai: { reasoningEffort: resolved } } : undefined;
+    }
 
     case "deepseek":
       // DeepSeek V4 accepts low | high | max.

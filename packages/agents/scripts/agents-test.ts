@@ -12,6 +12,8 @@ import {
   PROVIDER_ORDER,
   getModel,
   getModelOptions,
+  getProviderOptions,
+  sanitizeNvidiaRequestBody,
 } from "../src/models/registry.js";
 import { startBackgroundProcess, stopBackgroundProcess, listBackgroundProcesses } from "../src/tools/shared/process.js";
 import path from "node:path";
@@ -109,6 +111,87 @@ console.log("getModelOptions");
   assert(
     "PROVIDER_ORDER covers every returned provider",
     options.every((o) => (PROVIDER_ORDER as string[]).includes(o.provider)),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// NVIDIA (NIM) — ids, effort mapping and request sanitising
+// ---------------------------------------------------------------------------
+console.log("NVIDIA models");
+
+{
+  /** `reasoning_effort` enums published by the NIM model schemas. */
+  const NVIDIA_REASONING_EFFORTS: Record<string, string[]> = {
+    "nvidia/nemotron-3-ultra-550b-a55b": ["none", "medium", "high"],
+    "nvidia/nemotron-3.5-super-vl-120b-a12b": ["none", "low", "high"],
+    "mistralai/mistral-large-4-1t-a52b": ["none", "high"],
+  };
+
+  const nvidiaModels = MODEL_IDS.filter((id) => id.startsWith("nvidia/"));
+  const wireId = (id: string) => id.replace(/^nvidia\//, "");
+
+  assert("NVIDIA models are registered", nvidiaModels.length > 0);
+  assert(
+    "every NVIDIA id is prefixed with the provider",
+    nvidiaModels.every((id) => id.startsWith("nvidia/")),
+  );
+  assert(
+    "NVIDIA models are never auto-selected",
+    nvidiaModels.every((id) => !getModel(id).recommended),
+  );
+
+  const efforts = EFFORT_LEVELS.filter((effort) => effort !== "none");
+  const sent = nvidiaModels.flatMap((id) =>
+    efforts.map((effort) => {
+      const options = getProviderOptions(id, effort);
+      const value = options?.openai?.reasoningEffort as string | undefined;
+      return { id, effort, value, allowed: NVIDIA_REASONING_EFFORTS[wireId(id)] };
+    }),
+  );
+
+  assert(
+    "reasoning effort is only sent to models that document it",
+    sent.every((entry) => entry.value === undefined || entry.allowed?.includes(entry.value)),
+  );
+  assert(
+    "models without reasoning support get no provider options",
+    nvidiaModels
+      .filter((id) => !NVIDIA_REASONING_EFFORTS[wireId(id)])
+      .every((id) =>
+        efforts.every((effort) => getProviderOptions(id, effort) === undefined),
+      ),
+  );
+
+  const sanitized = (body: unknown) =>
+    JSON.parse(sanitizeNvidiaRequestBody(JSON.stringify(body)));
+
+  assert(
+    "tool_choice 'auto' is dropped",
+    sanitized({ model: "nvidia/nemotron-3.5-bolt-e4b", tool_choice: "auto" })
+      .tool_choice === undefined,
+  );
+  assert(
+    "an explicit tool_choice is kept",
+    sanitized({ model: "nvidia/nemotron-3.5-bolt-e4b", tool_choice: "none" })
+      .tool_choice === "none",
+  );
+  assert(
+    "reasoning_effort is dropped for models that reject it",
+    sanitized({
+      model: "nvidia/nemotron-3.5-bolt-e4b",
+      reasoning_effort: "high",
+    }).reasoning_effort === undefined,
+  );
+  assert(
+    "reasoning_effort is kept for models that accept it",
+    sanitized({
+      model: "nvidia/nemotron-3-ultra-550b-a55b",
+      reasoning_effort: "medium",
+    }).reasoning_effort === "medium",
+  );
+  assert(
+    "a non-JSON body is passed through untouched",
+    sanitizeNvidiaRequestBody("not json") === "not json",
   );
 }
 

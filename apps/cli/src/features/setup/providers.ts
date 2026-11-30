@@ -39,6 +39,12 @@ export const PROVIDERS: readonly Provider[] = [
     help: "https://console.groq.com/keys",
   },
   {
+    env: "NVIDIA_API_KEY",
+    label: "NVIDIA (NIM)",
+    prefix: "nvidia/",
+    help: "https://build.nvidia.com/settings/api-keys",
+  },
+  {
     env: "OPENROUTER_API_KEY",
     label: "OpenRouter",
     prefix: "openrouter/",

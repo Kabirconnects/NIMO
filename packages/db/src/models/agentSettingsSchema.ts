@@ -32,6 +32,12 @@ const agentSettingsSchema = new Schema(
       select: false,
     },
 
+    NVIDIA_API_KEY: {
+      type: String,
+      trim: true,
+      select: false,
+    },
+
     OPENROUTER_API_KEY: {
       type: String,
       trim: true,

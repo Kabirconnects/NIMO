@@ -1,0 +1,38 @@
+{
+  "name": "@workspace/integrations",
+  "version": "0.0.1",
+  "private": true,
+  "license": "MIT",
+  "author": "Himanshu Arodia",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
+    "lint": "eslint .",
+    "format": "prettier --write \"**/*.{ts,tsx}\"",
+    "test": "echo 'no tests' && exit 0",
+    "ci": "npm run lint && npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "@ai-sdk/mcp": "^2.0.109",
+    "ai": "^7.0.162",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@workspace/eslint-config": "workspace:*",
+    "@workspace/typescript-config": "workspace:*",
+    "eslint": "^10",
+    "tsx": "latest",
+    "typescript": "^5"
+  }
+}
+

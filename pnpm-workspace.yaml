@@ -12,3 +12,6 @@ allowBuilds:
   # local toolchain and fails here. `false` says "do not run it" explicitly, so
   # pnpm stops failing the install with ERR_PNPM_IGNORED_BUILDS.
   better-sqlite3: false
+
+minimumReleaseAgeExclude:
+  - '@ai-sdk/mcp@2.0.109'
